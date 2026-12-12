@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>專題實作流程</title>
+<meta name="claude:search" content="An implementation workflow flowchart for a humming-driven music inpainting course project: tasks arranged in swimlanes for data, humming snapping, generation and evaluation, across dated columns leading to a presentation. Each task box shows whether it is done, blocked, core work or a teammate's part. Also called a work plan, task dependency graph or project roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--acc:light-dark(#1d2bd8,#8f99ff);--soft:light-dark(#e9ebfd,#1b1f4a);--g:light-dark(#f0f0ee,#1c1d27);--mute:light-dark(#5d5a57,#a4a3b4);--hot:light-dark(#d4321c,#ff7a63);--hotsoft:light-dark(#fdeae6,#3a1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.1 Spectral,"Noto Serif TC",serif;margin:0 0 12px}
+h2{font:600 24px/1.2 Spectral,"Noto Serif TC",serif;margin:0 0 16px}
+p{max-width:70ch;margin:0 0 10px}
+.note{color:var(--mute);font-size:14px}
+figure{margin:24px 0 0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:920px;height:auto;color:var(--ink);font-family:Inter,"Noto Sans TC",sans-serif}
+svg text{fill:currentColor;font-size:12.5px}
+svg .b{font-weight:600;font-size:13.5px}
+svg .m{fill:var(--mute);font-size:12px}
+svg .lane{font-weight:600;font-size:13.5px}
+svg .hd{fill:var(--mute);font-weight:600;font-size:12.5px}
+svg rect{stroke:currentColor;stroke-width:1.2;fill:var(--bg)}
+svg .d{fill:var(--g);stroke-opacity:.5}
+svg .o{fill:var(--soft);stroke:var(--acc);stroke-width:1.8}
+svg .t{fill:var(--soft);stroke:var(--acc);stroke-width:1.8;stroke-dasharray:6 4}
+svg .k{fill:var(--hotsoft);stroke:var(--hot);stroke-width:2;stroke-dasharray:5 3}
+svg .ms{fill:var(--ink);stroke:none}
+svg .ms+text,svg .msw{fill:var(--bg)}
+svg .sep{stroke-opacity:.15;stroke-width:1}
+svg .meet{stroke:var(--hot);stroke-width:1.5;stroke-dasharray:4 4}
+svg line,svg path{stroke:currentColor;stroke-width:1.4;fill:none}
+svg .a{stroke:var(--acc);stroke-width:2}
+figcaption{margin-top:12px;color:var(--mute);font-size:14px;max-width:80ch}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.who div{border-top:3px solid var(--ink);padding-top:12px}
+.who .hot{border-color:var(--hot)}
+.who .us{border-color:var(--acc)}
+.who h3{font-size:17px;margin:0 0 6px}
+.who ul{margin:0;padding-left:1.2em;font-size:15px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>專題實作流程：12/12 到 12/22</h1>
+<p>四條工作線平行進行，在 12/18–19 匯合成完整系統，最後兩天跑實驗、做 demo。環境、授權與原版補全都已跑通，生成端不再有卡關；接下來重點是哼唱吸附這條線。</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 650" role="img" aria-label="實作流程圖：資料、哼唱吸附、生成端、評估四條工作線，從 12/12 排到 12/22。環境已完成；Stable Audio Open 授權卡住生成端；哼唱吸附在 12/18–19 與生成端匯合，接上和弦引導後跑消融實驗、製作 demo，於 12/22 報告。">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:currentColor;stroke:none"/></marker>
+<marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--acc);stroke:none"/></marker>
+</defs>
+
+<!-- column headers -->
+<text class="hd" x="245" y="30" text-anchor="middle">12/12–13</text>
+<text class="hd" x="455" y="30" text-anchor="middle">12/14–15</text>
+<text class="hd" x="665" y="30" text-anchor="middle">12/16–17</text>
+<text class="hd" x="875" y="30" text-anchor="middle">12/18–19</text>
+<text class="hd" x="1085" y="30" text-anchor="middle">12/20–22</text>
+
+<!-- meeting marker -->
+<line class="meet" x1="560" y1="40" x2="560" y2="560"/>
+<text x="566" y="54" style="fill:var(--hot);font-weight:600">12/15 老師面談</text>
+
+<!-- lane labels + separators -->
+<text class="lane" x="16" y="122">資料</text>
+<line class="sep" x1="16" y1="190" x2="1184" y2="190"/>
+<text class="lane" x="16" y="241">哼唱吸附</text>
+<text class="m" x="16" y="259">核心貢獻</text>
+<line class="sep" x1="16" y1="300" x2="1184" y2="300"/>
+<text class="lane" x="16" y="381">生成端</text>
+<line class="sep" x1="16" y1="450" x2="1184" y2="450"/>
+<text class="lane" x="16" y="501">評估</text>
+
+<!-- lane: data -->
+<rect x="150" y="66" width="190" height="52" rx="6"/>
+<text class="b" x="245" y="88" text-anchor="middle">測試曲 50–100 段</text>
+<text class="m" x="245" y="106" text-anchor="middle">Song Describer 器樂</text>
+<rect class="d" x="150" y="128" width="190" height="52" rx="6"/>
+<text class="b" x="245" y="150" text-anchor="middle">HumTrans 子集</text>
+<text class="m" x="245" y="168" text-anchor="middle">✓ 200 段＋配對 MIDI</text>
+<rect x="360" y="97" width="190" height="52" rx="6"/>
+<text class="b" x="455" y="119" text-anchor="middle">決定遮罩區段</text>
+<text class="m" x="455" y="137" text-anchor="middle">對齊下拍的 8 小節</text>
+<path d="M340,92 H350 V123 H358" marker-end="url(#ah)"/>
+
+<!-- lane: humming snapping -->
+<rect class="o" x="150" y="212" width="190" height="52" rx="6"/>
+<text class="b" x="245" y="234" text-anchor="middle">音高抽取</text>
+<text class="m" x="245" y="252" text-anchor="middle">torchcrepe → 音符</text>
+<rect class="o" x="360" y="212" width="190" height="52" rx="6"/>
+<text class="b" x="455" y="234" text-anchor="middle">前後文分析</text>
+<text class="m" x="455" y="252" text-anchor="middle">Beat This!＋調性</text>
+<rect class="o" x="570" y="212" width="190" height="52" rx="6"/>
+<text class="b" x="665" y="234" text-anchor="middle">調性＋拍點吸附</text>
+<text class="m" x="665" y="252" text-anchor="middle">移調・量化・DTW</text>
+<rect class="o" x="780" y="212" width="190" height="52" rx="6"/>
+<text class="b" x="875" y="234" text-anchor="middle">合成旋律特徵</text>
+<text class="m" x="875" y="252" text-anchor="middle">fluidsynth → CQT</text>
+<line x1="245" y1="180" x2="245" y2="210" marker-end="url(#ah)"/>
+<line x1="455" y1="149" x2="455" y2="210" marker-end="url(#ah)"/>
+<path class="a" d="M245,264 V284 H665 V266" marker-end="url(#ahA)"/>
+<line class="a" x1="550" y1="238" x2="568" y2="238" marker-end="url(#ahA)"/>
+<line class="a" x1="760" y1="238" x2="778" y2="238" marker-end="url(#ahA)"/>
+
+<!-- lane: generation -->
+<rect class="d" x="150" y="322" width="190" height="52" rx="6"/>
+<text class="b" x="245" y="344" text-anchor="middle">環境＋adapters</text>
+<text class="m" x="245" y="362" text-anchor="middle">✓ 已完成</text>
+<rect class="d" x="150" y="384" width="190" height="52" rx="6"/>
+<text class="b" x="245" y="406" text-anchor="middle">接受 SAO 授權</text>
+<text class="m" x="245" y="424" text-anchor="middle">✓ 已完成</text>
+<rect class="d" x="360" y="353" width="190" height="52" rx="6"/>
+<text class="b" x="455" y="375" text-anchor="middle">跑通原版補全</text>
+<text class="m" x="455" y="393" text-anchor="middle">✓ 每段約 15 秒・7.9 GB</text>
+<rect x="780" y="322" width="190" height="52" rx="6"/>
+<text class="b" x="875" y="344" text-anchor="middle">互補遮罩生成</text>
+<text class="m" x="875" y="362" text-anchor="middle">音訊＋旋律 adapter</text>
+<rect class="t" x="780" y="384" width="190" height="52" rx="6"/>
+<text class="b" x="875" y="406" text-anchor="middle">接上和弦引導</text>
+<text class="m" x="875" y="424" text-anchor="middle">隊友的 DITTO 程式</text>
+<path d="M340,348 H350 V372 H358" marker-end="url(#ah)"/>
+<path d="M340,410 H350 V386 H358" marker-end="url(#ah)"/>
+<path d="M550,379 H766 V348 H778" marker-end="url(#ah)"/>
+<line class="a" x1="875" y1="264" x2="875" y2="320" marker-end="url(#ahA)"/>
+<line x1="875" y1="374" x2="875" y2="382" marker-end="url(#ah)"/>
+
+<!-- lane: eval + finish -->
+<rect x="570" y="472" width="190" height="52" rx="6"/>
+<text class="b" x="665" y="494" text-anchor="middle">評估腳本</text>
+<text class="m" x="665" y="512" text-anchor="middle">旋律・節奏・和弦・FD</text>
+<rect x="990" y="322" width="190" height="52" rx="6"/>
+<text class="b" x="1085" y="344" text-anchor="middle">跑 5 組消融</text>
+<text class="m" x="1085" y="362" text-anchor="middle">每組 50–100 段</text>
+<rect x="990" y="430" width="190" height="52" rx="6"/>
+<text class="b" x="1085" y="452" text-anchor="middle">挑 demo＋投影片</text>
+<text class="m" x="1085" y="470" text-anchor="middle">事先寄給助教</text>
+<rect class="ms" x="990" y="534" width="190" height="52" rx="6"/>
+<text class="b msw" x="1085" y="556" text-anchor="middle">12/22 口頭報告</text>
+<text class="msw" x="1085" y="574" text-anchor="middle" style="font-size:12px">13:20 開始・5 分鐘</text>
+<path d="M970,410 H980 V348 H988" marker-end="url(#ah)"/>
+<path d="M760,498 H980 V362 H988" marker-end="url(#ah)"/>
+<line x1="1085" y1="374" x2="1085" y2="428" marker-end="url(#ah)"/>
+<line x1="1085" y1="482" x2="1085" y2="532" marker-end="url(#ah)"/>
+
+<!-- legend -->
+<rect class="d" x="150" y="600" width="18" height="14" rx="3"/><text x="176" y="612">已完成</text>
+<rect class="k" x="240" y="600" width="18" height="14" rx="3"/><text x="266" y="612">卡住</text>
+<rect class="o" x="320" y="600" width="18" height="14" rx="3"/><text x="346" y="612">核心貢獻（免訓練）</text>
+<rect class="t" x="490" y="600" width="18" height="14" rx="3"/><text x="516" y="612">隊友負責</text>
+<rect x="590" y="600" width="18" height="14" rx="3"/><text x="616" y="612">待辦</text>
+</svg>
+</div>
+<figcaption>橫軸是日期，四條水平線是平行的工作線，箭頭代表「做完前一步才能開始」。生成端已跑通；資料與哼唱吸附兩條線在 12/18–19 的「互補遮罩生成」匯合。紅色虛線是 12/15 面談，最好帶著「跑通原版補全」的結果去。</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>誰先做什麼</h2>
+<div class="who">
+<div class="hot"><h3>你，現在</h3><ul><li><s>在 Hugging Face 接受 Stable Audio Open 授權</s>（已完成）</li><li>預約 12/15 老師面談</li><li>確認隊友的和弦引導程式碼放在哪</li></ul></div>
+<div class="us"><h3>Claude，接著做</h3><ul><li><s>下載 HumTrans 子集</s>（已完成）、準備測試曲</li><li>寫音高抽取與前後文分析</li><li><s>下載 SAO、跑通原版補全</s>（已完成）</li></ul></div>
+<div><h3>隊友</h3><ul><li>把 DITTO 式和弦引導整理成可呼叫的函式</li><li>準備一個獨立的和弦辨識器做評估</li></ul></div>
+</div>
+<p class="note" style="margin-top:16px">分工是建議，可依隊友實際進度調整。</p>
+</div></section>
+</body>
+</html>

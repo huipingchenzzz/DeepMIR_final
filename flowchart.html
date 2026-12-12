@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哼唱補全流程圖</title>
+<meta name="claude:search" content="A system flowchart for humming-driven music inpainting: replacing the middle segment of a song using a hummed melody, context beat and key analysis, and a frozen Stable Audio Open model with MuseControlLite adapters plus inference-time chord guidance. Boxes and arrows drawn left to right with an evaluation stage and an ablation table. Also called a pipeline diagram or method overview figure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--acc:light-dark(#1d2bd8,#8f99ff);--soft:light-dark(#e9ebfd,#1b1f4a);--g:light-dark(#f0f0ee,#1c1d27);--mute:light-dark(#5d5a57,#a4a3b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.1 Spectral,"Noto Serif TC",serif;margin:0 0 12px}
+h2{font:600 24px/1.2 Spectral,"Noto Serif TC",serif;margin:0 0 16px}
+p{max-width:70ch;margin:0 0 10px}
+.note{color:var(--mute);font-size:14px}
+figure{margin:24px 0 0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:900px;height:auto;color:var(--ink);font-family:Inter,"Noto Sans TC",sans-serif}
+svg text{fill:currentColor;font-size:12.5px}
+svg .b{font-weight:600;font-size:13.5px}
+svg .m{fill:var(--mute);font-size:12px}
+svg .lane{fill:var(--mute);font-size:12.5px;font-weight:600}
+svg rect{stroke:currentColor;stroke-width:1.2;fill:var(--bg)}
+svg .f{fill:var(--g);stroke-opacity:.55}
+svg .o{fill:var(--soft);stroke:var(--acc);stroke-width:1.8}
+svg .t{fill:var(--soft);stroke:var(--acc);stroke-width:1.8;stroke-dasharray:6 4}
+svg .gb{fill:none;stroke-opacity:.45;stroke-dasharray:2 4}
+svg .ev{stroke-dasharray:4 3}
+svg line,svg path{stroke:currentColor;stroke-width:1.4;fill:none}
+svg .a{stroke:var(--acc);stroke-width:2}
+figcaption{margin-top:12px;color:var(--mute);font-size:14px;max-width:80ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.steps div{border-top:3px solid var(--ink);padding-top:12px}
+.steps .us{border-color:var(--acc)}
+.steps h3{font-size:17px;margin:0 0 6px}
+.steps p{font-size:15px;margin:0}
+table{border-collapse:collapse;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 18px 9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+th{font-weight:600}
+tr.x td:first-child{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>哼唱驅動的音樂中段替換</h1>
+<p>使用者哼一段旋律，系統把它吸附到原曲前後文的調性與拍點，再用凍結的 Stable Audio Open 搭配 MuseControlLite 重新生成被遮住的中段。藍色是本研究新增、免訓練的部分。</p>
+<p class="note">提案流程，尚未實作；各步驟使用的工具可再調整。</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1200 668" role="img" aria-label="系統流程圖：原曲經前後文分析取得拍點與調性，用來吸附使用者哼唱的旋律；吸附後的旋律、前後文與文字提示送入凍結的 Stable Audio Open 和 MuseControlLite adapters，和弦以 DITTO 式推論時優化引導，輸出補全後的歌曲再進行評估。">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:currentColor;stroke:none"/></marker>
+<marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--acc);stroke:none"/></marker>
+</defs>
+
+<!-- legend -->
+<rect class="o" x="984" y="44" width="18" height="14" rx="3"/><text x="1010" y="56">本研究新增（免訓練）</text>
+<rect class="f" x="984" y="70" width="18" height="14" rx="3"/><text x="1010" y="82">預訓練・現成工具（凍結）</text>
+<rect class="t" x="984" y="96" width="18" height="14" rx="3"/><text x="1010" y="108">隊友已實作</text>
+
+<!-- lane labels -->
+<text class="lane" x="224" y="28">前後文分析</text>
+<text class="lane" x="224" y="202">哼唱吸附</text>
+
+<!-- inputs -->
+<rect x="24" y="48" width="150" height="112" rx="8"/>
+<text class="b" x="99" y="92" text-anchor="middle">原曲</text>
+<text class="m" x="99" y="112" text-anchor="middle">中段遮罩 t0–t1</text>
+<text class="m" x="99" y="130" text-anchor="middle">最長 47 秒</text>
+
+<rect x="24" y="212" width="150" height="64" rx="8"/>
+<text class="b" x="99" y="238" text-anchor="middle">使用者哼唱</text>
+<text class="m" x="99" y="258" text-anchor="middle">HumTrans・自錄</text>
+
+<rect x="24" y="500" width="150" height="56" rx="8"/>
+<text class="b" x="99" y="524" text-anchor="middle">文字提示</text>
+<text class="m" x="99" y="543" text-anchor="middle">如 piano solo</text>
+
+<!-- lane 1: context analysis -->
+<rect class="f" x="224" y="40" width="170" height="52" rx="6"/>
+<text class="b" x="309" y="62" text-anchor="middle">Beat This!</text>
+<text class="m" x="309" y="80" text-anchor="middle">拍點・下拍・BPM</text>
+<rect class="f" x="224" y="108" width="170" height="52" rx="6"/>
+<text class="b" x="309" y="130" text-anchor="middle">調性估計</text>
+<text class="m" x="309" y="148" text-anchor="middle">madmom key</text>
+<line x1="174" y1="66" x2="222" y2="66" marker-end="url(#ah)"/>
+<line x1="174" y1="134" x2="222" y2="134" marker-end="url(#ah)"/>
+
+<!-- lane 2: humming snapping -->
+<rect class="f" x="224" y="212" width="150" height="64" rx="6"/>
+<text class="b" x="299" y="238" text-anchor="middle">音高抽取</text>
+<text class="m" x="299" y="258" text-anchor="middle">RMVPE・CREPE</text>
+<rect class="o" x="414" y="212" width="150" height="64" rx="6"/>
+<text class="b" x="489" y="238" text-anchor="middle">調性吸附</text>
+<text class="m" x="489" y="258" text-anchor="middle">移調＋音階量化</text>
+<rect class="o" x="604" y="212" width="150" height="64" rx="6"/>
+<text class="b" x="679" y="238" text-anchor="middle">拍點吸附</text>
+<text class="m" x="679" y="258" text-anchor="middle">DTW 對齊拍點</text>
+<rect class="o" x="794" y="212" width="150" height="64" rx="6"/>
+<text class="b" x="869" y="238" text-anchor="middle">合成＋旋律特徵</text>
+<text class="m" x="869" y="258" text-anchor="middle">fluidsynth → CQT</text>
+<line x1="174" y1="244" x2="222" y2="244" marker-end="url(#ah)"/>
+<line class="a" x1="374" y1="244" x2="412" y2="244" marker-end="url(#ahA)"/>
+<line class="a" x1="564" y1="244" x2="602" y2="244" marker-end="url(#ahA)"/>
+<line class="a" x1="754" y1="244" x2="792" y2="244" marker-end="url(#ahA)"/>
+<path d="M394,134 H489 V210" marker-end="url(#ah)"/>
+<text x="497" y="186">調性</text>
+<path d="M394,66 H679 V210" marker-end="url(#ah)"/>
+<text x="687" y="186">拍點網格</text>
+
+<!-- generator -->
+<rect class="gb" x="224" y="330" width="720" height="230" rx="12"/>
+<text class="b" x="244" y="356">生成器：Stable Audio Open ＋ MuseControlLite</text>
+<rect class="f" x="244" y="372" width="210" height="56" rx="6"/>
+<text class="b" x="349" y="395" text-anchor="middle">音訊 adapter</text>
+<text class="m" x="349" y="414" text-anchor="middle">遮罩外：保留前後文</text>
+<rect class="f" x="244" y="440" width="210" height="56" rx="6"/>
+<text class="b" x="349" y="463" text-anchor="middle">旋律 adapter</text>
+<text class="m" x="349" y="482" text-anchor="middle">遮罩內：吸附後旋律</text>
+<rect class="f" x="244" y="508" width="210" height="40" rx="6"/>
+<text class="b" x="349" y="533" text-anchor="middle">T5 文字編碼</text>
+<rect class="f" x="504" y="372" width="190" height="176" rx="6"/>
+<text class="b" x="599" y="440" text-anchor="middle">DiT 去噪</text>
+<text class="m" x="599" y="460" text-anchor="middle">24 blocks</text>
+<text class="m" x="599" y="480" text-anchor="middle">decoupled attn ＋ RoPE</text>
+<rect class="f" x="734" y="372" width="190" height="70" rx="6"/>
+<text class="b" x="829" y="400" text-anchor="middle">VAE 解碼</text>
+<text class="m" x="829" y="420" text-anchor="middle">潛空間 → 波形</text>
+<rect class="t" x="734" y="462" width="190" height="86" rx="6"/>
+<text class="b" x="829" y="490" text-anchor="middle">和弦引導</text>
+<text class="m" x="829" y="510" text-anchor="middle">DITTO 式優化 x_T</text>
+<text class="m" x="829" y="530" text-anchor="middle">可微分和弦 loss</text>
+<line x1="454" y1="400" x2="502" y2="400" marker-end="url(#ah)"/>
+<line x1="454" y1="468" x2="502" y2="468" marker-end="url(#ah)"/>
+<line x1="454" y1="528" x2="502" y2="528" marker-end="url(#ah)"/>
+<line x1="694" y1="407" x2="732" y2="407" marker-end="url(#ah)"/>
+<line x1="829" y1="442" x2="829" y2="460" marker-end="url(#ah)"/>
+<line class="a" x1="734" y1="505" x2="696" y2="505" marker-end="url(#ahA)"/>
+
+<!-- inputs into generator -->
+<path d="M174,100 H199 V400 H242" marker-end="url(#ah)"/>
+<path class="a" d="M869,276 V306 H214 V468 H242" marker-end="url(#ahA)"/>
+<text x="560" y="299" text-anchor="middle">旋律條件（只作用於遮罩內）</text>
+<line x1="174" y1="528" x2="242" y2="528" marker-end="url(#ah)"/>
+
+<!-- chord input -->
+<rect x="734" y="596" width="190" height="52" rx="8"/>
+<text class="b" x="829" y="618" text-anchor="middle">和弦進行</text>
+<text class="m" x="829" y="636" text-anchor="middle">如 C–Am–F–G</text>
+<line x1="829" y1="596" x2="829" y2="550" marker-end="url(#ah)"/>
+
+<!-- output + eval -->
+<rect x="984" y="372" width="196" height="70" rx="8" style="stroke-width:2"/>
+<text class="b" x="1082" y="400" text-anchor="middle">補全後的歌曲</text>
+<text class="m" x="1082" y="420" text-anchor="middle">前後文不變</text>
+<line x1="924" y1="407" x2="982" y2="407" marker-end="url(#ah)"/>
+<rect class="ev" x="984" y="470" width="196" height="178" rx="8"/>
+<text class="b" x="1082" y="494" text-anchor="middle">評估</text>
+<text x="1000" y="520">旋律準確度</text>
+<text x="1000" y="542">Beat F1・Tempo Acc1</text>
+<text x="1000" y="564">和弦準確度</text>
+<text class="m" x="1000" y="584">（換另一個辨識器）</text>
+<text x="1000" y="606">FD・CLAP</text>
+<text x="1000" y="628">主觀聽測</text>
+<line class="ev" x1="1082" y1="442" x2="1082" y2="468" marker-end="url(#ah)"/>
+</svg>
+</div>
+<figcaption>原曲只有遮罩外的部分進入分析與生成。拍點網格和調性從前後文估計，用來修正哼唱的走音與拍子；吸附後的旋律只作用於遮罩內，與保留前後文的音訊條件互補。和弦引導每一輪都把 VAE 解碼結果送進可微分和弦辨識器算 loss，再回頭更新初始雜訊 x_T。</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>四個階段各做什麼</h2>
+<div class="steps">
+<div><h3>前後文分析</h3><p>Beat This! 抓遮罩外的拍點、下拍與 BPM，往遮罩區段外推出拍點網格；madmom 估計調性。兩者都是現成模型，不訓練。</p></div>
+<div class="us"><h3>哼唱吸附（核心貢獻）</h3><p>抽出哼唱音高後，移調到前後文調性並量化到音階，再用 DTW 把音符對齊到拍點網格；最後用 fluidsynth 合成，抽出 MuseControlLite 使用的旋律特徵（每聲道 128-bin CQT 取 top-4）。全程免訓練。</p></div>
+<div><h3>生成</h3><p>Stable Audio Open 主幹與 MuseControlLite adapters 都凍結，直接用作者釋出的 checkpoint（70000_Audio、70000_Melody_stereo）。音訊與旋律條件用互補遮罩；和弦用隊友的 DITTO 式推論時優化疊上去。</p></div>
+<div><h3>評估</h3><p>旋律、節奏、和弦三種遵循度，加上 FD、CLAP 與聽測。和弦準確度必須用優化時沒用過的辨識器，避免只是騙過那個辨識器。</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>消融實驗：一次加一個元件</h2>
+<p>每一列是一組實驗條件，由上往下逐步加入本研究的元件；上限參考用乾淨 MIDI 旋律當條件，代表哼唱完全準確時能達到的水準。</p>
+<div class="scroll"><table>
+<thead><tr><th>條件</th><th>旋律來源</th><th>調性吸附</th><th>拍點吸附</th><th>和弦引導</th></tr></thead>
+<tbody>
+<tr><td>上限參考</td><td>乾淨 MIDI</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>基線</td><td>原始哼唱</td><td>—</td><td>—</td><td>—</td></tr>
+<tr class="x"><td>＋調性</td><td>原始哼唱</td><td>✓</td><td>—</td><td>—</td></tr>
+<tr class="x"><td>＋拍點</td><td>原始哼唱</td><td>✓</td><td>✓</td><td>—</td></tr>
+<tr class="x"><td>完整方法</td><td>原始哼唱</td><td>✓</td><td>✓</td><td>✓</td></tr>
+</tbody></table></div>
+</div></section>
+</body>
+</html>

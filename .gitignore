@@ -1,0 +1,16 @@
+# Datasets and generated audio (MUSDB18 audio must not be redistributed)
+data/
+outputs/
+demo_audio/
+*.wav
+*.flac
+*.mp3
+*.zip
+*.pkl
+*.npz
+# Slides embed demo audio
+*.pptx
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
